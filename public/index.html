@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:    #050d1a;
+  --deep:    #081428;
+  --mid:     #0c1f3f;
+  --panel:   #0f2548;
+  --rim:     #1a3a6a;
+  --blue:    #1e6fcf;
+  --sky:     #3a9bdc;
+  --ice:     #7ec8f0;
+  --glow:    #5ab4e8;
+  --white:   #e8f4ff;
+  --muted:   #4a7ab5;
+  --dim:     #2a5080;
+  --gold:    #f0c060;
+  --danger:  #e05a5a;
+  --success: #4ec994;
+  --r:       6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Animated background ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 20%, rgba(30,111,207,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 80%, rgba(58,155,220,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(5,13,26,0) 0%, transparent 100%);
+}
+
+/* ── Stars / particles ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 15% 12%, rgba(126,200,240,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 42% 8%,  rgba(126,200,240,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 18%, rgba(126,200,240,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 6%,  rgba(126,200,240,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 35%, rgba(126,200,240,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 40%, rgba(126,200,240,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 5%  55%, rgba(126,200,240,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 95% 50%, rgba(126,200,240,0.3) 0%, transparent 100%);
+}
+
+/* ── Layout ── */
+.app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+/* ── Sidebar ── */
+aside {
+  width: 260px; flex-shrink: 0;
+  background: rgba(8,20,40,0.85);
+  border-right: 1px solid rgba(30,111,207,0.25);
+  backdrop-filter: blur(20px);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+}
+
+.brand {
+  padding: 32px 24px 28px;
+  border-bottom: 1px solid rgba(30,111,207,0.2);
+  position: relative; overflow: hidden;
+}
+.brand::before {
+  content: '';
+  position: absolute; top: -20px; right: -20px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(30,111,207,0.3) 0%, transparent 70%);
+}
+.brand-icon {
+  font-size: 28px; margin-bottom: 10px;
+  display: block;
+  filter: drop-shadow(0 0 8px var(--sky));
+}
+.brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 600;
+  background: linear-gradient(135deg, var(--ice), var(--sky));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.brand-sub {
+  font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--muted); margin-top: 5px;
+}
+
+nav { padding: 16px 0; flex: 1; }
+
+.nav-group-label {
+  padding: 14px 20px 6px;
+  font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--dim);
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 11px 20px;
+  background: none; border: none;
+  color: var(--muted); cursor: pointer;
+  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 500;
+  text-align: left; transition: all 0.2s;
+  position: relative;
+}
+.nav-item::before {
+  content: '';
+  position: absolute; left: 0; top: 20%; height: 60%;
+  width: 2px; background: var(--blue);
+  border-radius: 2px; transform: scaleY(0); transition: transform 0.2s;
+}
+.nav-item:hover { color: var(--white); background: rgba(30,111,207,0.1); }
+.nav-item.active { color: var(--ice); background: rgba(30,111,207,0.15); }
+.nav-item.active::before { transform: scaleY(1); }
+
+.nav-dot {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+  background: rgba(30,111,207,0.15);
+  transition: background 0.2s;
+}
+.nav-item.active .nav-dot { background: rgba(30,111,207,0.35); }
+.nav-item:hover .nav-dot  { background: rgba(30,111,207,0.25); }
+
+/* Stats in sidebar */
+.sidebar-stats {
+  padding: 16px;
+  border-top: 1px solid rgba(30,111,207,0.2);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.s-stat {
+  background: rgba(30,111,207,0.1);
+  border: 1px solid rgba(30,111,207,0.2);
+  border-radius: var(--r); padding: 12px 10px; text-align: center;
+  transition: border-color 0.2s;
+}
+.s-stat:hover { border-color: var(--blue); }
+.s-stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 600;
+  background: linear-gradient(135deg, var(--sky), var(--ice));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.s-stat-label { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+/* ── Main ── */
+main {
+  flex: 1; padding: 44px 52px;
+  max-width: 960px;
+}
+
+.page { display: none; }
+.page.active {
+  display: block;
+  animation: slideIn 0.3s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Page header */
+.ph {
+  margin-bottom: 36px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(30,111,207,0.2);
+}
+.ph-left {}
+.ph-eyebrow {
+  font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--sky); margin-bottom: 6px;
+}
+.ph-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px; font-weight: 300;
+  color: var(--white);
+  line-height: 1;
+}
+.ph-title em { font-style: italic; color: var(--ice); }
+.ph-badge {
+  font-size: 10px; font-weight: 600; letter-spacing: 1px;
+  padding: 5px 12px; border-radius: 20px;
+  background: rgba(30,111,207,0.2);
+  border: 1px solid rgba(30,111,207,0.4);
+  color: var(--sky);
+}
+
+/* ── Cards ── */
+.articles-grid { display: flex; flex-direction: column; gap: 3px; }
+
+.article-card {
+  background: rgba(8,20,40,0.7);
+  border: 1px solid rgba(30,111,207,0.15);
+  border-radius: var(--r);
+  padding: 20px 24px;
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 16px; align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+.article-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--blue), var(--sky));
+  opacity: 0; transition: opacity 0.2s;
+}
+.article-card:hover {
+  border-color: rgba(30,111,207,0.45);
+  background: rgba(12,31,63,0.8);
+  transform: translateX(3px);
+}
+.article-card:hover::before { opacity: 1; }
+
+.card-id {
+  font-size: 9px; letter-spacing: 1px; color: var(--dim);
+  margin-bottom: 6px;
+}
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px; font-weight: 400; color: var(--white);
+  margin-bottom: 8px; line-height: 1.2;
+}
+.card-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+}
+.card-meta span {
+  font-size: 10px; color: var(--muted);
+  display: flex; align-items: center; gap: 4px;
+}
+.card-meta span::before { opacity: 0.5; }
+
+.card-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+.tag {
+  font-size: 9px; padding: 2px 9px; border-radius: 12px;
+  background: rgba(58,155,220,0.12);
+  border: 1px solid rgba(58,155,220,0.25);
+  color: var(--sky); letter-spacing: 0.5px;
+}
+
+.card-arrow {
+  font-size: 18px; color: var(--dim);
+  transition: all 0.2s;
+}
+.article-card:hover .card-arrow { color: var(--sky); transform: translateX(3px); }
+
+/* ── Forms ── */
+.form-stack { display: flex; flex-direction: column; gap: 18px; }
+.form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label {
+  font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--muted); font-weight: 600;
+}
+.field input,
+.field textarea {
+  background: rgba(8,20,40,0.8);
+  border: 1px solid rgba(30,111,207,0.25);
+  border-radius: var(--r);
+  color: var(--white);
+  font-family: 'Syne', sans-serif; font-size: 13px;
+  padding: 11px 14px;
+  outline: none;
+  transition: all 0.2s;
+  backdrop-filter: blur(10px);
+}
+.field input::placeholder,
+.field textarea::placeholder { color: var(--dim); }
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--blue);
+  background: rgba(12,31,63,0.9);
+  box-shadow: 0 0 0 3px rgba(30,111,207,0.12);
+}
+.field textarea { min-height: 110px; resize: vertical; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 11px 24px; border: none; border-radius: var(--r);
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue), var(--sky));
+  color: white;
+  box-shadow: 0 4px 20px rgba(30,111,207,0.35);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 28px rgba(30,111,207,0.5);
+}
+.btn-primary:active { transform: translateY(0); }
+.btn-outline {
+  background: transparent;
+  border: 1px solid rgba(30,111,207,0.4);
+  color: var(--sky);
+}
+.btn-outline:hover { background: rgba(30,111,207,0.12); border-color: var(--blue); }
+.btn-danger {
+  background: transparent;
+  border: 1px solid rgba(224,90,90,0.4);
+  color: var(--danger);
+}
+.btn-danger:hover { background: rgba(224,90,90,0.12); border-color: var(--danger); }
+.btn-sm { padding: 7px 14px; font-size: 10px; }
+
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+
+/* ── Search bar ── */
+.search-box {
+  display: flex; gap: 10px; margin-bottom: 28px;
+}
+.search-box input {
+  flex: 1;
+  background: rgba(8,20,40,0.8);
+  border: 1px solid rgba(30,111,207,0.25);
+  border-radius: var(--r);
+  color: var(--white);
+  font-family: 'Syne', sans-serif; font-size: 13px;
+  padding: 11px 16px;
+  outline: none; transition: all 0.2s;
+}
+.search-box input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(30,111,207,0.12);
+}
+
+/* ── Filters ── */
+.filters {
+  display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap;
+}
+.filters input {
+  background: rgba(8,20,40,0.7);
+  border: 1px solid rgba(30,111,207,0.2);
+  border-radius: var(--r); color: var(--white);
+  font-family: 'Syne', sans-serif; font-size: 11px;
+  padding: 8px 12px; outline: none; transition: all 0.2s;
+  width: 150px;
+}
+.filters input:focus { border-color: var(--blue); }
+
+/* ── Empty state ── */
+.empty {
+  text-align: center; padding: 70px 20px;
+  color: var(--dim);
+}
+.empty-icon {
+  font-size: 42px; margin-bottom: 14px;
+  filter: drop-shadow(0 0 12px rgba(58,155,220,0.3));
+}
+.empty-txt { font-size: 13px; color: var(--muted); }
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 30px; right: 30px;
+  padding: 13px 22px; border-radius: var(--r);
+  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 500;
+  opacity: 0; transform: translateY(10px) scale(0.97);
+  transition: all 0.25s cubic-bezier(.22,.61,.36,1);
+  z-index: 9999; pointer-events: none; max-width: 340px;
+  backdrop-filter: blur(12px);
+}
+#toast.show { opacity: 1; transform: none; }
+#toast.success {
+  background: rgba(78,201,148,0.2);
+  border: 1px solid rgba(78,201,148,0.4);
+  color: var(--success);
+  box-shadow: 0 4px 24px rgba(78,201,148,0.2);
+}
+#toast.error {
+  background: rgba(224,90,90,0.2);
+  border: 1px solid rgba(224,90,90,0.4);
+  color: var(--danger);
+  box-shadow: 0 4px 24px rgba(224,90,90,0.2);
+}
+
+/* ── Modal ── */
+.overlay {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(5,13,26,0.8);
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.overlay.open { display: flex; }
+.modal {
+  background: rgba(8,20,40,0.95);
+  border: 1px solid rgba(30,111,207,0.3);
+  border-radius: 10px;
+  padding: 40px; width: 600px; max-width: 92vw;
+  max-height: 82vh; overflow-y: auto;
+  animation: slideIn 0.25s cubic-bezier(.22,.61,.36,1);
+  box-shadow: 0 24px 80px rgba(5,13,26,0.7), 0 0 0 1px rgba(58,155,220,0.1);
+}
+.modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+}
+.modal-close {
+  background: rgba(30,111,207,0.15); border: 1px solid rgba(30,111,207,0.25);
+  border-radius: 6px; color: var(--muted); font-size: 16px;
+  cursor: pointer; padding: 6px 10px; transition: all 0.2s;
+}
+.modal-close:hover { background: rgba(30,111,207,0.3); color: var(--white); }
+.modal-article-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 400; color: var(--white);
+  line-height: 1.2; margin-bottom: 12px;
+}
+.modal-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+.modal-meta span { font-size: 11px; color: var(--muted); }
+.modal-divider {
+  height: 1px; background: rgba(30,111,207,0.2);
+  margin: 18px 0;
+}
+.modal-body {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; line-height: 1.85;
+  color: rgba(232,244,255,0.85);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--deep); }
+::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+
+/* Stagger animation for cards */
+.article-card:nth-child(1) { animation-delay: 0.03s; }
+.article-card:nth-child(2) { animation-delay: 0.06s; }
+.article-card:nth-child(3) { animation-delay: 0.09s; }
+.article-card:nth-child(4) { animation-delay: 0.12s; }
+.article-card:nth-child(5) { animation-delay: 0.15s; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+.article-card { animation: cardIn 0.3s ease both; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .app { flex-direction: column; }
+  aside { width: 100%; height: auto; position: relative; }
+  main { padding: 24px 20px; }
+  .form-row2 { grid-template-columns: 1fr; }
+  .ph { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside>
+    <div class="brand">
+      <span class="brand-icon">🌊</span>
+      <div class="brand-name">Le Blog</div>
+      <div class="brand-sub">API Dashboard v1.0</div>
+    </div>
+
+    <nav>
+      <div class="nav-group-label">Navigation</div>
+      <button class="nav-item active" data-page="list" onclick="gotoPage('list', this)">
+        <span class="nav-dot">📋</span> Tous les articles
+      </button>
+      <button class="nav-item" data-page="create" onclick="gotoPage('create', this)">
+        <span class="nav-dot">✏️</span> Nouvel article
+      </button>
+      <button class="nav-item" data-page="search" onclick="gotoPage('search', this)">
+        <span class="nav-dot">🔍</span> Rechercher
+      </button>
+      <div class="nav-group-label">Gestion</div>
+      <button class="nav-item" data-page="edit" onclick="gotoPage('edit', this)">
+        <span class="nav-dot">⚙️</span> Modifier / Supprimer
+      </button>
+    </nav>
+
+    <div class="sidebar-stats">
+      <div class="s-stat">
+        <div class="s-stat-num" id="stat-total">—</div>
+        <div class="s-stat-label">Articles</div>
+      </div>
+      <div class="s-stat">
+        <div class="s-stat-num" id="stat-cats">—</div>
+        <div class="s-stat-label">Catégories</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main>
+
+    <!-- LIST -->
+    <div class="page active" id="page-list">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">GET /api/articles</div>
+          <h1 class="ph-title">Tous les <em>articles</em></h1>
+        </div>
+        <span class="ph-badge" id="badge-count">0 article</span>
+      </div>
+
+      <div class="filters">
+        <input type="text" id="f-cat"    placeholder="Catégorie...">
+        <input type="text" id="f-aut"    placeholder="Auteur...">
+        <input type="date" id="f-date">
+        <button class="btn btn-outline btn-sm" onclick="loadArticles()">Filtrer</button>
+        <button class="btn btn-sm" style="background:rgba(30,111,207,0.1);border:1px solid rgba(30,111,207,0.2);color:var(--muted)" onclick="clearFilters()">Effacer</button>
+      </div>
+
+      <div class="articles-grid" id="list-container">
+        <div class="empty"><div class="empty-icon">🌊</div><div class="empty-txt">Chargement des articles...</div></div>
+      </div>
+    </div>
+
+    <!-- CREATE -->
+    <div class="page" id="page-create">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">POST /api/articles</div>
+          <h1 class="ph-title">Nouvel <em>article</em></h1>
+        </div>
+      </div>
+      <div class="form-stack">
+        <div class="field">
+          <label>Titre *</label>
+          <input type="text" id="c-titre" placeholder="Donnez un titre accrocheur...">
+        </div>
+        <div class="form-row2">
+          <div class="field">
+            <label>Auteur *</label>
+            <input type="text" id="c-auteur" placeholder="Votre nom...">
+          </div>
+          <div class="field">
+            <label>Catégorie</label>
+            <input type="text" id="c-cat" placeholder="Tech, Lifestyle, News...">
+          </div>
+        </div>
+        <div class="field">
+          <label>Contenu *</label>
+          <textarea id="c-contenu" placeholder="Rédigez votre article ici..."></textarea>
+        </div>
+        <div class="field">
+          <label>Tags</label>
+          <input type="text" id="c-tags" placeholder="node, api, javascript (séparés par des virgules)">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="createArticle()">🚀 Publier l'article</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="page" id="page-search">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">GET /api/articles/search</div>
+          <h1 class="ph-title"><em>Rechercher</em> un article</h1>
+        </div>
+      </div>
+      <div class="search-box">
+        <input type="text" id="s-input" placeholder="Tapez un mot-clé..." onkeydown="if(event.key==='Enter') doSearch()">
+        <button class="btn btn-primary" onclick="doSearch()">🔍 Rechercher</button>
+      </div>
+      <div class="articles-grid" id="search-container">
+        <div class="empty"><div class="empty-icon">🔍</div><div class="empty-txt">Entrez un mot-clé pour lancer la recherche</div></div>
+      </div>
+    </div>
+
+    <!-- EDIT -->
+    <div class="page" id="page-edit">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">PUT · DELETE /api/articles/:id</div>
+          <h1 class="ph-title">Modifier / <em>Supprimer</em></h1>
+        </div>
+      </div>
+      <div class="search-box" style="margin-bottom:28px">
+        <input type="number" id="e-id-input" placeholder="ID de l'article..." min="1">
+        <button class="btn btn-outline" onclick="loadForEdit()">Charger</button>
+      </div>
+      <div id="edit-form" style="display:none">
+        <div class="form-stack">
+          <div class="field">
+            <label>Titre</label>
+            <input type="text" id="e-titre">
+          </div>
+          <div class="form-row2">
+            <div class="field">
+              <label>Catégorie</label>
+              <input type="text" id="e-cat">
+            </div>
+            <div class="field">
+              <label>Tags</label>
+              <input type="text" id="e-tags">
+            </div>
+          </div>
+          <div class="field">
+            <label>Contenu</label>
+            <textarea id="e-contenu"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="updateArticle()">💾 Enregistrer</button>
+            <button class="btn btn-danger"  onclick="deleteArticle()">🗑 Supprimer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="ph-badge">Article complet</span>
+      <button class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open')">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:3000/api/articles';
+let editId = null;
+
+/* ── Nav ── */
+function gotoPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'list') loadArticles();
+}
+
+/* ── Toast ── */
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.className = '', 3200);
+}
+
+/* ── Render card ── */
+function renderCard(a) {
+  const tags  = a.tags ? a.tags.split(',').map(t => `<span class="tag">${t.trim()}</span>`).join('') : '';
+  const date  = a.date ? new Date(a.date).toLocaleDateString('fr-FR', {day:'numeric',month:'short',year:'numeric'}) : '';
+  return `
+    <div class="article-card" onclick="showDetail(${a.id})">
+      <div>
+        <div class="card-id">ID — ${a.id}</div>
+        <div class="card-title">${a.titre}</div>
+        <div class="card-meta">
+          <span>✦ ${a.auteur}</span>
+          ${a.categorie ? `<span>◈ ${a.categorie}</span>` : ''}
+          ${date ? `<span>🗓 ${date}</span>` : ''}
+        </div>
+        ${tags ? `<div class="card-tags">${tags}</div>` : ''}
+      </div>
+      <div class="card-arrow">›</div>
+    </div>`;
+}
+
+/* ── Load articles ── */
+async function loadArticles() {
+  const cat  = document.getElementById('f-cat').value.trim();
+  const aut  = document.getElementById('f-aut').value.trim();
+  const dat  = document.getElementById('f-date').value;
+  let url = API + '?';
+  if (cat) url += `categorie=${encodeURIComponent(cat)}&`;
+  if (aut) url += `auteur=${encodeURIComponent(aut)}&`;
+  if (dat) url += `date=${dat}&`;
+
+  const el = document.getElementById('list-container');
+  el.innerHTML = `<div class="empty"><div class="empty-icon">🌊</div><div class="empty-txt">Chargement...</div></div>`;
+  try {
+    const res  = await fetch(url);
+    const data = await res.json();
+    updateStats(data);
+    document.getElementById('badge-count').textContent = `${data.length} article${data.length !== 1 ? 's' : ''}`;
+    if (!data.length) {
+      el.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-txt">Aucun article trouvé</div></div>`;
+      return;
+    }
+    el.innerHTML = data.map(renderCard).join('');
+  } catch(e) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-txt">Impossible de contacter l'API — vérifiez que votre serveur tourne sur localhost:3000</div></div>`;
+  }
+}
+
+function clearFilters() {
+  ['f-cat','f-aut','f-date'].forEach(id => document.getElementById(id).value = '');
+  loadArticles();
+}
+
+function updateStats(arr) {
+  document.getElementById('stat-total').textContent = arr.length;
+  document.getElementById('stat-cats').textContent = new Set(arr.map(a => a.categorie).filter(Boolean)).size;
+}
+
+/* ── Create ── */
+async function createArticle() {
+  const body = {
+    titre:    document.getElementById('c-titre').value.trim(),
+    contenu:  document.getElementById('c-contenu').value.trim(),
+    auteur:   document.getElementById('c-auteur').value.trim(),
+    categorie:document.getElementById('c-cat').value.trim(),
+    tags:     document.getElementById('c-tags').value.trim(),
+  };
+  if (!body.titre || !body.contenu || !body.auteur) { toast('Titre, contenu et auteur sont obligatoires', 'error'); return; }
+  try {
+    const res  = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (res.ok) {
+      toast('✅ Article publié avec succès !');
+      ['c-titre','c-contenu','c-auteur','c-cat','c-tags'].forEach(id => document.getElementById(id).value = '');
+    } else toast(data.message || 'Erreur lors de la création', 'error');
+  } catch(e) { toast("Impossible de contacter l'API", 'error'); }
+}
+
+/* ── Search ── */
+async function doSearch() {
+  const q  = document.getElementById('s-input').value.trim();
+  if (!q) { toast('Entrez un mot-clé', 'error'); return; }
+  const el = document.getElementById('search-container');
+  el.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-txt">Recherche en cours...</div></div>`;
+  try {
+    const res  = await fetch(`${API}/search?query=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    if (!data.length) {
+      el.innerHTML = `<div class="empty"><div class="empty-icon">🔎</div><div class="empty-txt">Aucun résultat pour "<strong>${q}</strong>"</div></div>`;
+      return;
+    }
+    el.innerHTML = data.map(renderCard).join('');
+  } catch(e) { toast("Impossible de contacter l'API", 'error'); }
+}
+
+/* ── Load for edit ── */
+async function loadForEdit() {
+  const id = document.getElementById('e-id-input').value;
+  if (!id) { toast('Entrez un ID', 'error'); return; }
+  try {
+    const res = await fetch(`${API}/${id}`);
+    if (!res.ok) { toast('Article introuvable', 'error'); return; }
+    const a = await res.json();
+    editId = a.id;
+    document.getElementById('e-titre').value   = a.titre    || '';
+    document.getElementById('e-contenu').value = a.contenu  || '';
+    document.getElementById('e-cat').value     = a.categorie|| '';
+    document.getElementById('e-tags').value    = a.tags     || '';
+    document.getElementById('edit-form').style.display = 'block';
+    toast(`Article #${a.id} chargé`);
+  } catch(e) { toast("Impossible de contacter l'API", 'error'); }
+}
+
+/* ── Update ── */
+async function updateArticle() {
+  const body = {
+    titre:    document.getElementById('e-titre').value.trim(),
+    contenu:  document.getElementById('e-contenu').value.trim(),
+    categorie:document.getElementById('e-cat').value.trim(),
+    tags:     document.getElementById('e-tags').value.trim(),
+  };
+  try {
+    const res  = await fetch(`${API}/${editId}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+    const data = await res.json();
+    res.ok ? toast('✅ Article modifié !') : toast(data.message, 'error');
+  } catch(e) { toast('Erreur', 'error'); }
+}
+
+/* ── Delete ── */
+async function deleteArticle() {
+  if (!confirm(`Supprimer l'article #${editId} ? Cette action est irréversible.`)) return;
+  try {
+    const res  = await fetch(`${API}/${editId}`, { method:'DELETE' });
+    const data = await res.json();
+    if (res.ok) {
+      toast('🗑 Article supprimé');
+      document.getElementById('edit-form').style.display = 'none';
+      document.getElementById('e-id-input').value = '';
+      editId = null;
+    } else toast(data.message, 'error');
+  } catch(e) { toast('Erreur', 'error'); }
+}
+
+/* ── Detail modal ── */
+async function showDetail(id) {
+  try {
+    const res = await fetch(`${API}/${id}`);
+    const a   = await res.json();
+    const tags = a.tags ? a.tags.split(',').map(t => `<span class="tag">${t.trim()}</span>`).join('') : '';
+    const date = a.date ? new Date(a.date).toLocaleDateString('fr-FR', {weekday:'long',day:'numeric',month:'long',year:'numeric'}) : '';
+    document.getElementById('modal-body').innerHTML = `
+      <div class="modal-article-title">${a.titre}</div>
+      <div class="modal-meta">
+        <span>✦ ${a.auteur}</span>
+        ${a.categorie ? `<span>◈ ${a.categorie}</span>` : ''}
+        ${date ? `<span>🗓 ${date}</span>` : ''}
+      </div>
+      ${tags ? `<div class="card-tags" style="margin-bottom:4px">${tags}</div>` : ''}
+      <div class="modal-divider"></div>
+      <div class="modal-body">${a.contenu}</div>
+      <div class="modal-divider"></div>
+      <div class="btn-row">
+        <button class="btn btn-outline btn-sm" onclick="prefillEdit(${a.id})">✏️ Modifier cet article</button>
+      </div>
+    `;
+    document.getElementById('modal-overlay').classList.add('open');
+  } catch(e) { toast('Erreur lors du chargement', 'error'); }
+}
+
+function prefillEdit(id) {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('e-id-input').value = id;
+  gotoPage('edit', document.querySelector('[data-page="edit"]'));
+  loadForEdit();
+}
+
+function closeModal(e) {
+  if (e.target.id === 'modal-overlay') document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* ── Init ── */
+loadArticles();
+</script>
+</body>
+</html>
